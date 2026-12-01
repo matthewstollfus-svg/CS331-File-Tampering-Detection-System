@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"file-integrity-monitor/notifier"
 )
 
 type Change struct {
@@ -114,6 +116,18 @@ func main() {
 				change.Type,
 				change.Path,
 			)
+		}
+
+		if len(changes) > 0 {
+			alerts := make([]notifier.Change, len(changes))
+			for i, c := range changes {
+				alerts[i] = notifier.Change{Type: c.Type, Path: c.Path}
+			}
+			go func() {
+				if err := notifier.NotifyChanges(alerts); err != nil {
+					fmt.Fprintln(os.Stderr, "Notification failed:", err)
+				}
+			}()
 		}
 
 		previous = current
