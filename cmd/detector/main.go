@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"file-integrity-monitor/notifier"
+	"file-integrity-monitor/store"
 )
 
 type Change struct {
@@ -86,6 +87,36 @@ func detectChanges(previous, current map[string]string) []Change {
 }
 
 func main() {
+	db, err := store.Open(store.DefaultPath)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Unable to open history database:", err)
+		os.Exit(1)
+	}
+	defer db.Close()
+
+	// If "history" was passed, print saved changes and exit
+	if len(os.Args) == 2 && os.Args[1] == "history" {
+		records, err := db.History()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Unable to read history:", err)
+			return
+		}
+
+		if len(records) == 0 {
+			fmt.Println("No changes recorded yet.")
+		}
+
+		// Display each saved timestamp in local time
+		for _, record := range records {
+			fmt.Printf("[%s] %s: %s\n",
+				record.DetectedAt.Local().Format("2006-01-02 15:04:05 MST"), //Go uses a fixed referenece data to define the format
+				record.Type,
+				record.Path,
+			)
+		}
+		return
+	}
+
 	const folder = "test_files"
 
 	previous, err := scanFolder(folder)
@@ -108,6 +139,18 @@ func main() {
 		}
 
 		changes := detectChanges(previous, current)
+
+		if len(changes) > 0 {
+			savedChanges := make([]store.Change, len(changes)) //Convert the detected changes to the type the store accepts
+			for i, change := range changes {
+				savedChanges[i] = store.Change{Type: change.Type, Path: change.Path}
+			}
+			// Save the batch before updating the previous scan snapshot
+			if err := db.Record(savedChanges); err != nil {
+				fmt.Fprintln(os.Stderr, "Unable to save changes:", err)
+				continue // Keep the previous snapshot for the next scan
+			}
+		}
 
 		for _, change := range changes {
 			fmt.Printf(
