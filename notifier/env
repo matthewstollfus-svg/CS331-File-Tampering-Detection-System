@@ -1,0 +1,3 @@
+$env:GEMINI_API_KEY="enter-api-key-here"
+$env:SMTP_USER="cs331notifier@gmail.com"
+$env:SMTP_PASS="nzgu manc iqsn gztc"
