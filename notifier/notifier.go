@@ -55,13 +55,13 @@ import (
 //	>>> ADD THE EMAIL ADDRESS THAT SHOULD RECEIVE ALERTS HERE <<<
 //
 // ============================================================================
-var RecipientEmail = "kburback@gmail.com"
+var RecipientEmail = "kburback52@gmail.com"
 
 // ============================================================================
 
 const (
 	placeholderEmail   = "CHANGE_ME@example.com"
-	defaultGeminiModel = "gemini-2.5-flash" // free-tier model; change here or set GEMINI_MODEL
+	defaultGeminiModel = "gemini-3.5-flash-lite"
 	defaultSMTPHost    = "smtp.gmail.com"
 	defaultSMTPPort    = "587"
 	maxChangesInPrompt = 200
